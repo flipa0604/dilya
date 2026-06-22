@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dilya</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital@0;1&family=Playfair+Display:wght@600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(60% 60% at 50% 42%, rgba(120,80,140,0.35), transparent 70%),
+      linear-gradient(160deg, #15101f 0%, #1d1430 55%, #120c1c 100%);
+    color: #f6eefb; font-family: 'Inter', sans-serif; font-weight: 300;
+    cursor: default; user-select: none;
+  }
+  #fx { position: fixed; inset: 0; z-index: 1; }
+
+  /* ====== ESHIK ====== */
+  .gate {
+    position: fixed; inset: 0; z-index: 4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+    transition: opacity 1s ease, transform 1.1s ease;
+  }
+  .gate.hide { opacity: 0; transform: scale(1.06); pointer-events: none; }
+  .gate .k { font-size: 0.75rem; letter-spacing: 0.45em; color: rgba(246,238,251,0.45); margin-bottom: 2rem; }
+  .gate h2 { font-family: 'Playfair Display', serif; font-weight: 600; font-size: clamp(1.7rem, 5vw, 3rem); line-height: 1.3; }
+  .gate .wink { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.1rem, 3vw, 1.5rem); color: rgba(246,238,251,0.6); margin-top: 0.8rem; }
+  .gate button {
+    margin-top: 2.6rem; padding: 0.95rem 2.8rem; border-radius: 100px;
+    background: transparent; color: #f6eefb; border: 1px solid rgba(246,238,251,0.4);
+    font-family: 'Inter', sans-serif; font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase;
+    cursor: pointer; transition: background 0.4s, color 0.4s, border-color 0.4s, transform 0.3s;
+    animation: breathe 3s ease-in-out infinite;
+  }
+  .gate button:hover { background: #f6eefb; color: #1d1430; border-color: #f6eefb; transform: translateY(-2px); }
+  @keyframes breathe { 0%,100% { box-shadow: 0 0 0 0 rgba(246,238,251,0.0); } 50% { box-shadow: 0 0 36px 0 rgba(243,184,201,0.35); } }
+
+  /* ====== SAHNA ====== */
+  .stage {
+    position: fixed; inset: 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2rem;
+  }
+  .step { position: absolute; opacity: 0; transition: opacity 0.8s ease, transform 0.8s ease; transform: translateY(18px); pointer-events: none; width: 100%; padding: 0 1.5rem; }
+  .step.show { opacity: 1; transform: none; pointer-events: auto; }
+  .step.out { opacity: 0; transform: translateY(-18px); pointer-events: none; }
+
+  .hi { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(3rem, 12vw, 7rem); color: #f6eefb; }
+
+  .beauty {
+    font-family: 'Playfair Display', serif; font-weight: 700;
+    font-size: clamp(2.2rem, 8vw, 5rem); line-height: 1.12;
+    background: linear-gradient(115deg, #f3b8c9, #cdb4f0 45%, #f4d58d);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 40px rgba(243,184,201,0.35));
+  }
+  .question { margin-top: 2.2rem; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.5rem, 4.5vw, 2.4rem); color: rgba(246,238,251,0.9); }
+
+  .choices { display: flex; gap: 1.5rem; justify-content: center; margin-top: 2.2rem; flex-wrap: wrap; }
+  .btn {
+    padding: 0.95rem 2.8rem; border-radius: 100px; font-family: 'Inter', sans-serif;
+    font-size: 1rem; letter-spacing: 0.18em; cursor: pointer; transition: transform 0.45s cubic-bezier(0.2,0.9,0.2,1), left 0.45s cubic-bezier(0.2,0.9,0.2,1), top 0.45s cubic-bezier(0.2,0.9,0.2,1), background 0.3s;
+  }
+  .btn.yes { background: linear-gradient(115deg, #f3b8c9, #f4d58d); color: #2a1430; border: none; font-weight: 500; box-shadow: 0 10px 40px rgba(243,184,201,0.35); }
+  .btn.yes:hover { transform: scale(1.06); }
+  .btn.no { background: transparent; color: #f6eefb; border: 1px solid rgba(246,238,251,0.4); }
+
+  .success { display: flex; flex-direction: column; align-items: center; }
+  .success .big { font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(2.6rem, 10vw, 6rem);
+    background: linear-gradient(115deg, #f3b8c9, #f4d58d); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .success .small { margin-top: 1rem; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(1.2rem, 3.4vw, 1.9rem); color: rgba(246,238,251,0.82); }
+
+  .brand { position: fixed; top: 1.4rem; left: 1.7rem; z-index: 3; font-size: 0.78rem; letter-spacing: 0.4em; color: rgba(246,238,251,0.4); }
+</style>
+</head>
+<body>
+  <canvas id="fx"></canvas>
+
+  <div class="gate" id="gate">
+    <div class="k">DILYA.ME</div>
+    <h2>Во всём мире —<br>лишь для одного человека</h2>
+    <div class="wink">(ты сама знаешь, для кого)</div>
+    <button id="openBtn">Открыть</button>
+  </div>
+
+  <div class="stage">
+    <div class="step" id="s1"><div class="hi" id="t-hi"></div></div>
+
+    <div class="step" id="s2">
+      <div class="beauty" id="t-beauty"></div>
+      <div class="question" id="t-question"></div>
+      <div class="choices">
+        <button class="btn yes" id="yesBtn"></button>
+        <button class="btn no" id="noBtn"></button>
+      </div>
+    </div>
+
+    <div class="step" id="s3">
+      <div class="success">
+        <div class="big" id="t-success"></div>
+        <div class="small" id="t-sub"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="brand">DILYA.ME</div>
+
+<script>
+/* =========================================================
+   SOZLAMALAR — matnlarni shu yerdan o'zgartirasan
+   ========================================================= */
+const CONFIG = {
+  hello:       "Привет",
+  beauty:      "Ты — самая красивая\nдевушка в мире",
+  question:    "Сходим на свидание?",
+  yes:         "Да",
+  no:          "Нет",
+  successBig:  "Это «да»! ❤",
+  successSub:  "жду не дождусь нашего свидания",
+  palette:     ["#f3b8c9", "#f6e7c9", "#cdb4f0", "#f4d58d", "#ffd9e0", "#bfe3d0"],
+  hearts:      ["#ff7aa2", "#f3b8c9", "#ff5d8f", "#ffd9e0", "#ff9ebb"]
+};
+const $ = id => document.getElementById(id);
+$('t-hi').textContent = CONFIG.hello;
+$('t-beauty').innerHTML = CONFIG.beauty.replace(/\n/g, '<br>');
+$('t-question').textContent = CONFIG.question;
+$('yesBtn').textContent = CONFIG.yes;
+$('noBtn').textContent = CONFIG.no;
+$('t-success').textContent = CONFIG.successBig;
+$('t-sub').textContent = CONFIG.successSub;
+
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canvas = $('fx'), ctx = canvas.getContext('2d');
+let W, H, DPR;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = W * DPR; canvas.height = H * DPR;
+  canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+resize(); window.addEventListener('resize', resize);
+
+/* ---- Zarrachalar ---- */
+const parts = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[(Math.random() * a.length) | 0];
+
+function petal(x, y, o = {}) {
+  parts.push({ type: o.type || 'petal', x, y,
+    vx: o.vx != null ? o.vx : rnd(-0.4, 0.4), vy: o.vy != null ? o.vy : rnd(0.3, 1.0),
+    g: o.g != null ? o.g : 0.012, rot: rnd(0, 6.28), vr: rnd(-0.06, 0.06),
+    w: rnd(7, 14), h: rnd(4, 8), s: rnd(10, 18),
+    color: o.color || pick(CONFIG.palette), life: 0, max: o.max || rnd(160, 320), sway: rnd(0.4, 1.2), ph: rnd(0, 6) });
+}
+function spark(x, y, o = {}) {
+  parts.push({ type: 'spark', x, y, vx: o.vx != null ? o.vx : rnd(-0.3, 0.3), vy: o.vy != null ? o.vy : rnd(-0.3, 0.3),
+    g: 0, r: rnd(1, 2.6), color: o.color || pick(CONFIG.palette), life: 0, max: rnd(40, 90), ph: rnd(0, 6), tw: rnd(0.1, 0.3) });
+}
+function burst(x, y, n, pal) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = rnd(1.5, 6);
+    petal(x, y, { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, g: 0.04, max: rnd(120, 240), color: pal && pick(pal) }); }
+  for (let i = 0; i < n * 0.6; i++) { const a = Math.random() * 6.28, sp = rnd(1, 5);
+    spark(x, y, { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color: pal && pick(pal) }); }
+}
+function heartBurst(x, y, n) {
+  for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, sp = rnd(1.5, 7);
+    petal(x, y, { type: 'heart', vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5, g: 0.05, max: rnd(140, 280), color: pick(CONFIG.hearts) }); }
+}
+function drawHeart(s, color, alpha) {
+  ctx.globalAlpha = alpha; ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 0.3 * s);
+  ctx.bezierCurveTo(0, -0.1 * s, -0.5 * s, -0.1 * s, -0.5 * s, 0.25 * s);
+  ctx.bezierCurveTo(-0.5 * s, 0.6 * s, 0, 0.85 * s, 0, 1.1 * s);
+  ctx.bezierCurveTo(0, 0.85 * s, 0.5 * s, 0.6 * s, 0.5 * s, 0.25 * s);
+  ctx.bezierCurveTo(0.5 * s, -0.1 * s, 0, -0.1 * s, 0, 0.3 * s);
+  ctx.fill();
+}
+
+let ambient = false, ambAcc = 0;
+function frame() {
+  ctx.clearRect(0, 0, W, H);
+  if (ambient) { if (++ambAcc > 7) { ambAcc = 0; petal(rnd(0, W), -10, { vy: rnd(0.4, 0.9), g: 0.004, max: rnd(300, 520) }); } }
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life++;
+    const k = 1 - p.life / p.max;
+    if (k <= 0) { parts.splice(i, 1); continue; }
+    if (p.type === 'spark') {
+      p.x += p.vx; p.y += p.vy;
+      ctx.globalAlpha = k * (0.5 + 0.5 * Math.sin(p.life * p.tw + p.ph));
+      ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill();
+    } else {
+      p.vy += p.g; p.vx *= 0.99;
+      p.x += p.vx + Math.sin(p.life * 0.03 + p.ph) * p.sway * 0.3; p.y += p.vy; p.rot += p.vr;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      if (p.type === 'heart') { drawHeart(p.s, p.color, Math.min(1, k * 1.4)); }
+      else { ctx.globalAlpha = Math.min(1, k * 1.4); ctx.fillStyle = p.color; ctx.beginPath(); ctx.ellipse(0, 0, p.w, p.h, 0, 0, 6.28); ctx.fill(); }
+      ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+frame();
+
+/* ---- Sichqoncha izi + bosishda portlash ---- */
+let opened = false, lastTrail = 0;
+function trail(x, y) {
+  if (!opened) return; const now = performance.now();
+  if (now - lastTrail < 30) return; lastTrail = now;
+  if (Math.random() < 0.6) petal(x, y, { vx: rnd(-0.3, 0.3), vy: rnd(-0.2, 0.4), g: 0.01, max: rnd(70, 140) });
+  else spark(x, y);
+}
+window.addEventListener('mousemove', e => { trail(e.clientX, e.clientY); proximity(e.clientX, e.clientY); });
+window.addEventListener('touchmove', e => { if (e.touches[0]) trail(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+window.addEventListener('pointerdown', e => { if (opened && !e.target.closest('button')) burst(e.clientX, e.clientY, 26); });
+
+/* ====== "НЕТ" QOCHADI ====== */
+const noBtn = $('noBtn'), yesBtn = $('yesBtn');
+let noActive = false, noScale = 1, loose = false;
+function flee() {
+  if (!noActive) return;
+  if (!loose) {
+    const r = noBtn.getBoundingClientRect();
+    noBtn.style.position = 'fixed'; noBtn.style.margin = '0'; noBtn.style.zIndex = '5';
+    noBtn.style.left = r.left + 'px'; noBtn.style.top = r.top + 'px';
+    loose = true;
+  }
+  const pad = 24, nw = noBtn.offsetWidth, nh = noBtn.offsetHeight;
+  const x = pad + Math.random() * (W - nw - pad * 2);
+  const y = pad + Math.random() * (H - nh - pad * 2);
+  noScale = Math.max(0.55, noScale - 0.05);
+  noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px';
+  noBtn.style.transform = 'scale(' + noScale + ')';
+  // "Да" tugmasi sekin kattalashadi
+  yesBtn.style.transform = 'scale(' + Math.min(1.5, 1 + (1 - noScale) * 0.9) + ')';
+}
+function proximity(x, y) {
+  if (!noActive || !loose) return;
+  const r = noBtn.getBoundingClientRect();
+  if (Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2)) < 95) flee();
+}
+noBtn.addEventListener('mouseenter', flee);
+noBtn.addEventListener('pointerdown', e => { e.preventDefault(); flee(); });
+noBtn.addEventListener('click', e => { e.preventDefault(); flee(); });
+
+/* ====== "ДА" ====== */
+yesBtn.addEventListener('click', () => {
+  noActive = false;
+  $('s2').classList.remove('show'); $('s2').classList.add('out');
+  noBtn.style.display = 'none';
+  // tantana
+  heartBurst(W / 2, H * 0.5, 70);
+  setTimeout(() => heartBurst(W * 0.3, H * 0.45, 40), 250);
+  setTimeout(() => heartBurst(W * 0.7, H * 0.45, 40), 450);
+  const rain = setInterval(() => petal(rnd(0, W), -10, { type: 'heart', vy: rnd(0.6, 1.4), g: 0.006, color: pick(CONFIG.hearts), max: rnd(280, 460) }), 120);
+  setTimeout(() => clearInterval(rain), 6000);
+  setTimeout(() => $('s3').classList.add('show'), 600);
+});
+
+/* ====== OCHILISH KETMA-KETLIGI ====== */
+function open() {
+  if (opened) return; opened = true; ambient = true;
+  $('gate').classList.add('hide');
+  burst(W / 2, H * 0.45, 70);
+  setTimeout(() => burst(W / 2, H * 0.45, 40), 250);
+
+  const showQA = () => { $('s2').classList.add('show'); noActive = true; };
+  if (reduce) { showQA(); return; }
+
+  setTimeout(() => $('s1').classList.add('show'), 300);     // Привет
+  setTimeout(() => { $('s1').classList.remove('show'); $('s1').classList.add('out'); }, 1900);
+  setTimeout(showQA, 2300);                                  // go'zal qiz + savol + tugmalar
+}
+$('openBtn').addEventListener('click', open);
+</script>
+</body>
+</html>
